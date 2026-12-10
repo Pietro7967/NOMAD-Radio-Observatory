@@ -1,0 +1,14 @@
+numpy>=1.22
+scipy>=1.8
+matplotlib>=3.5
+
+[astro]
+astropy>=5.0
+
+[dev]
+pytest>=7
+
+[gui]
+PySide6-Essentials<7,>=6.6
+pyqtgraph>=0.13
+pyrtlsdr>=0.3.0

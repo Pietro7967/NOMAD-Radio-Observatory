@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=NOMAD Observatory
+GenericName=Radio Astronomy Workstation
+Comment=Acquire RTL-SDR I/Q data and inspect hydrogen-line spectra
+Exec=nomad-observatory
+TryExec=nomad-observatory
+Icon=nomad-observatory
+Terminal=false
+StartupNotify=true
+Categories=Science;Astronomy;Education;
+Keywords=radio astronomy;hydrogen;RTL-SDR;spectrum;

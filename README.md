@@ -1,51 +1,78 @@
-# NOMAD-Radio-Observatory
-NOMAD Radio Observatory: amateur radio telescope project to detect and analyze the neutral hydrogen (H I) 21 cm line (~1420.4 MHz) using a 20-turn helical antenna, SAWbird+ H1 LNA/filter, SDR, GNU Radio, and Python with reproducible calibration and FITS/SQLite metadata.
-
-
 # NOMAD Radio Observatory
 
-**NOMAD Radio Observatory** is an independent experimental radio astronomy project designed to detect, calibrate, and analyze the neutral hydrogen (H I) 21 cm hyperfine line at **1420.4057518 MHz** (~1420.4 MHz) and explore large-scale Milky Way kinematics.
+An open, amateur-built radio telescope project for observing the **21 cm neutral-hydrogen (H I) line** near 1420.4058 MHz. The first configuration combines an axial-mode helical antenna, a Nooelec SAWbird+ H1 front-end and an RTL-SDR receiver, with an open Python analysis package and technical monographs in [English](docs/NOMAD_Radio_Observatory_Monograph_Rev1_EN.pdf) and [Italian](docs/NOMAD_Radio_Observatory_Monografia_Rev1_IT.pdf).
 
-> **Project Status:** Design, architecture, and pre-measurement specification phase. Unmeasured performance figures in the documentation are explicitly treated as calculations, assumptions, or targets—not experimental measurements.
+> [!IMPORTANT]
+> **The system has not yet been characterized or used to make an astronomical detection.** The hardware is assembled, but no VNA measurements, receiver-noise measurements or observations have been published. Performance figures are calculations, assumptions or empirical estimates, not measured results. See [project status](docs/status.md).
 
----
+## Project goals
 
-## Project Overview
+NOMAD is being developed in the open and welcomes technically grounded feedback on the antenna, receiver chain, calibration and analysis. See the [open questions](docs/open-questions.md) for specific requests.
 
-Rather than functioning only as a spectrum viewer, NOMAD is planned as a reproducible personal observatory that preserves raw I/Q data, logs acquisition metadata, and produces traceable scientific outputs.
+## Repository contents
 
-Planned capabilities include:
-* Detecting H I emission along selected Galactic directions and comparing spectra across Galactic longitudes
-* Measuring line center frequency, width, and profile shape, and converting frequency shifts into radial / LSR velocities
-* Estimating brightness temperature, column density (under explicit optical-depth assumptions), and low-resolution longitude–velocity ($l\text{–}v$) diagrams
-* Maintaining a reproducible pipeline separating raw capture, calibration, analysis, metadata, and reporting[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)[span_4](start_span)[span_4](end_span)
+| Path | Description |
+|---|---|
+| [`docs/`](docs/) | [Monographs](docs/README.md), project status, open questions and data conventions |
+| [`software/`](software/) | `nomad-hi`, a Python analysis package/CLI and optional Linux desktop GUI |
+| [`hardware/`](hardware/) | As-built bill of materials and a Kraus-formula helix calculator |
+| [`templates/`](templates/) | CSV templates for observation and VNA logs |
+| [`.github/`](.github/) | CI workflow and issue templates |
 
----
+## First hardware configuration
 
-## Baseline Hardware & Software Architecture
+The current signal path is:
 
-| Layer | Planned / Reference Choice | Notes |
-| :--- | :--- | :--- |
-| Antenna | 20-turn axial-mode helix (~3 mm Cu wire, $250 \times 250 \times 1.5\text{ mm}$ reflector) | Nominal ~1420.4 MHz design; feed, matching, and dielectric effects to be verified/measured |
-| RF Front-End | Nooelec SAWbird+ H1 (1420 MHz H I filter + LNA) | Powered via bias-tee; non-H I modules (such as SAWbird GOES at ~1688 MHz) are excluded |
-| SDR | RTL-SDR Blog V4 (with SMA/RF chain verification) | Manual gain control, frequency stability, and RFI checks required |
-| Host OS | Lenovo laptop running Kubuntu | Primary development and acquisition environment |
-| DSP & Control | SDR++, GNU Radio | Initial monitoring, DSP flowgraphs, and acquisition control |
-| Scientific Stack | Python (NumPy, SciPy, Matplotlib, Astropy), PySide6 / PyQtGraph | Spectral processing, fitting, coordinate/LSR conversions, GUI, and plotting |
-| Storage & Metadata | Raw I/Q files, FITS products, SQLite catalog | Raw data preserved with checksums, acquisition parameters, and provenance[span_5](start_span)[span_5](end_span)[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)[span_12](start_span)[span_12](end_span) |
+**20-turn axial helix** (3 mm copper wire, mean diameter 67.18 mm, pitch 52.77 mm, 250 × 250 mm reflector) → triangular copper matching strip (2 × 5 cm) → SMA panel connector → 15 cm cable → Nooelec SAWbird+ H1 → 1 m cable → Nooelec NESDR SMArt v5 → Kubuntu laptop.
 
----
+The antenna values are **design estimates, not measurements**. Kraus-based estimates include an HPBW of approximately 23.3° and directivity of approximately 18.7 dBi. The [bill of materials](hardware/BILL_OF_MATERIALS.md) records the current build and outstanding characterization work.
 
-## Repository Layout
+## Software quick start
 
-```text
-nomad-radio-observatory/
-├── README.md
-├── LICENSE
-├── .gitignore
-├── docs/          # Technical specification, assumptions, roadmap, and calibration notes
-├── hardware/      # Helical antenna geometry, RF chain notes, and future VNA/noise measurements
-├── dsp/           # GNU Radio flowgraphs and SDR configuration notes
-├── pipeline/      # Acquisition, calibration, analysis scripts, and FITS/SQLite schemas
-├── observations/  # Session catalog and lightweight metadata/products (heavy raw I/Q excluded)
-└── tests/         # Tests on synthetic or small sample data
+Requires Python 3.9 or later. From the repository root:
+
+```bash
+cd software
+python -m pip install -e ".[astro,dev]"
+python -m pytest
+cd examples
+bash quickstart.sh
+```
+
+The demo uses synthetic recordings only; it does not require the telescope or SDR hardware. It writes intermediate files and a plot in `software/examples/`, where generated outputs are ignored by Git. The shell script requires Bash (available on Linux, macOS, WSL and Git Bash); install the package in the same Python environment that Bash uses (for WSL, install it inside WSL).
+
+For package details, CLI usage and data conventions, see the [software guide](software/README.md), [data format](docs/data_format.md) and [software architecture roadmap](docs/software-architecture.md).
+
+### Optional Linux desktop application
+
+The desktop application provides RTL-SDR capture, live spectrum display, offline inspection of `.cu8` / spectrum CSV files and a local SQLite index for completed sessions. On Debian or Ubuntu, install the system SDR library, then install and launch the optional GUI:
+
+```bash
+sudo apt install rtl-sdr librtlsdr0
+cd software
+python -m pip install -e ".[gui]"
+nomad-observatory
+```
+
+For use without an SDR, the application can open existing data files. Live captures are stored as raw `.cu8` plus a JSON metadata sidecar; displayed power remains uncalibrated, and the current synchronous driver does not report a reliable dropped-sample count. The SQLite catalogue indexes files and metadata; calibrated spectra, FITS products, waterfall and H I fitting remain planned. See the [monograph alignment notes](docs/README.md).
+
+## Support NOMAD
+
+If you would like to support the open radio-observatory project, visit the [NOMAD GoFundMe campaign](https://gofund.me/8a8d8307a). Contributions are voluntary and handled by GoFundMe; please review the campaign details and platform terms before donating.
+
+## Contributing and feedback
+
+You do not need to write code to help. Please:
+
+1. Review an item in the [open questions](docs/open-questions.md) and cite relevant evidence or references.
+2. Report a software issue with the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md).
+3. Suggest a correction with the [expert review template](.github/ISSUE_TEMPLATE/expert_review.md).
+4. Share a result using the [measurement report template](.github/ISSUE_TEMPLATE/measurement_report.md) and the CSV templates.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development and data-handling guidance. Please distinguish clearly between **measured**, **calculated** and **assumed** values.
+
+## Citation and licenses
+
+Citation metadata is provided in [`CITATION.cff`](CITATION.cff). Source code is licensed under the [MIT License](LICENSE); the monographs and documentation are licensed under [CC BY 4.0](docs/LICENSE.md).
+
+Italiano: [README in italiano](README.it.md).

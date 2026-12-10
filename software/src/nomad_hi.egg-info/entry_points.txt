@@ -1,0 +1,3 @@
+[console_scripts]
+nomad-hi = nomad_hi.cli:main
+nomad-observatory = nomad_hi.gui:main

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "NOMAD Radio Observatory: an amateur 21 cm hydrogen-line radio telescope"
+type: software
+authors:
+  - name: "NOMAD Radio Observatory contributors"
+version: "0.1.0"
+date-released: "2026-12-10"
+license: MIT
